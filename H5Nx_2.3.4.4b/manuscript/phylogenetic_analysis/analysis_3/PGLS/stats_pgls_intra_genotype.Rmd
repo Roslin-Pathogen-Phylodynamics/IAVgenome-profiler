@@ -1,0 +1,127 @@
+---
+title: "Intra-genotype PGLS regression"
+output: html_document
+---
+
+```{r packages}
+library(nlme)
+library(ape)
+library(emmeans)
+library(ggplot2)
+```
+
+Load data with phylogenetic tree and fortified data frame with phylo persistence 
+based on host type calculated.
+
+```{r data}
+# source script with persistence values calculated
+load('PGLSsetup.Rdata')
+```
+
+
+## Intra-genotype model
+
+For each genotype of interest, extract relevant data and run PGLS regression to 
+determine whether there are significant differences in phylogenetic 
+
+### H5N1/2021/R1
+
+Extract data for genotype and run PGLS regression.
+
+```{r}
+## From tree_dat, extract data for a particular genotyep which have are 
+# associated with persistence estimates
+host_x_data <- tree_dat[which(tree_dat$cluster_label == 'H5N1/2020/R1_Europe' &
+                                !is.na(tree_dat$host_persistence_cond)),
+                        c('label', 'host_order', 'host_persistence_cond')]
+names(host_x_data) <- c('label', 'Tree_Area', 'Persistence')
+host_x_data$Tree_Area <- as.factor(host_x_data$Tree_Area)
+
+ggplot(host_x_data, aes(x = Persistence, y = Tree_Area)) + geom_boxplot()
+```
+
+Run model:
+
+```{r}
+# run model persistence ~ tree_area where correlation between labels comes from tree
+pgls_model <- gls(Persistence ~ Tree_Area, 
+                  data = host_x_data, 
+                  correlation = corPagel(value = 1, phy = tree@phylo,
+                                         fixed = FALSE, form = ~label),
+                  method = "ML")
+summary(pgls_model)
+
+# F stat for genotype and p-value
+# To report F stat, need numDF for Tree_Area and residual DF (denom.DF).
+anova(pgls_model)
+```
+
+
+### H5N1/2021/R2
+
+Extract data for genotype and run PGLS regression.
+
+```{r}
+host_x_data <- tree_dat[which(tree_dat$cluster_label == 'H5N1/2021/R2_Europe' &
+                                !is.na(tree_dat$host_persistence_cond)),
+                        c('label', 'host_order', 'host_persistence_cond')]
+
+names(host_x_data) <- c('label', 'Tree_Area', 'Persistence')
+host_x_data$Tree_Area <- as.factor(host_x_data$Tree_Area)
+
+ggplot(host_x_data, aes(x = Persistence, y = Tree_Area)) + geom_boxplot()
+```
+
+Run model:
+
+```{r}
+# run model persistence ~ tree_area where correlation between labels comes from tree
+pgls_model <- gls(Persistence ~ Tree_Area, 
+                  data = host_x_data, 
+                  correlation = corPagel(value = 1, phy = tree@phylo,
+                                         fixed = FALSE, form = ~label),
+                  method = "ML")
+summary(pgls_model)
+
+# F stat for host group and p-value
+# To report F stat, need numDF for Tree_Area and residual DF (denom.DF).
+anova(pgls_model)
+```
+
+
+### H5N1/2022/R10
+
+Extract data for genotype and run PGLS regression.
+
+
+```{r}
+## From tree_dat, extract data for a particular genotyep which have are 
+# associated with persistence estimates
+host_x_data <- tree_dat[which(tree_dat$cluster_label == 'H5N1/2022/R10_Europe' &
+                                !is.na(tree_dat$host_persistence_cond)),
+                        c('label', 'host_order', 'host_persistence_cond')]
+
+# label genotype as tree area and make a factor
+names(host_x_data) <- c('label', 'Tree_Area', 'Persistence')
+host_x_data$Tree_Area <- as.factor(host_x_data$Tree_Area)
+
+ggplot(host_x_data, aes(x = Persistence, y = Tree_Area)) + geom_boxplot()
+```
+
+Run model:
+
+```{r}
+# run model persistence ~ tree_area where correlation between labels comes from tree
+pgls_model <- gls(Persistence ~ Tree_Area, 
+                  data = host_x_data, 
+                  correlation = corPagel(value = 1, phy = tree@phylo,
+                                         fixed = FALSE, form = ~label),
+                  method = "ML")
+summary(pgls_model)
+
+# F stat for host group and p-value
+# To report F stat, need numDF for Tree_Area and residual DF (denom.DF).
+anova(pgls_model)
+
+```
+
